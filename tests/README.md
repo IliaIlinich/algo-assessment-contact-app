@@ -4,13 +4,45 @@ All tests are in `tests.cpp`. They use a small test runner written in the file i
 
 ## Running
 
+### Prerequisites
+
+- CMake 3.20 or newer (`ctest --test-dir` needs 3.20) and a C++17 compiler
+- libsodium (macOS: `brew install libsodium pkg-config`, Debian/Ubuntu: `sudo apt install libsodium-dev pkg-config`, Windows: `vcpkg install libsodium`)
+- ncurses on macOS/Linux (comes with macOS, Debian/Ubuntu: `sudo apt install libncurses-dev`); on Windows PDCurses is downloaded automatically
+
+### macOS / Linux
+
+Run these from the **project root** (the folder with `CMakeLists.txt`), not from `tests/`:
+
 ```
+cd ..                     # only if you are currently inside tests/
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-`ctest` runs two tests: `unit_tests` (`./contact_tests`) and `million_contacts` (`./contact_tests --large`).
+### Windows (Visual Studio / vcpkg)
+
+Visual Studio builds can hold several configurations, so the configuration has to be named when building and testing:
+
+```
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=<vcpkg-root>/scripts/buildsystems/vcpkg.cmake
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+### Running the test program directly
+
+`ctest` runs two tests: `unit_tests` (`contact_tests`) and `million_contacts` (`contact_tests --large`). They can also be run directly after building, from the project root:
+
+```
+./build/contact_tests            # 30 unit tests
+./build/contact_tests --large    # 1,000,000 contact scale test (a few seconds in Release)
+```
+
+On Windows the program is at `build\Release\contact_tests.exe`.
+
+If ctest reports "No tests were found", the build folder was configured from the wrong directory: delete `build` and run the commands again from the project root.
 Every test works on its own temporary file in the system temp folder, so `contacts.csv` and its key are never touched.
 
 ## Test cases
